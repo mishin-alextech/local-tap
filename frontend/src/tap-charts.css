@@ -1,0 +1,40 @@
+.tap-charts-body { padding: .25rem 1rem 1rem; }
+.tap-charts .tap-metric-tabs { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px; }
+.tap-histogram { margin-top: .9rem; }
+.tap-plot-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; margin-bottom: .85rem; font-size: .85rem; color: var(--muted); }
+.tap-plot-summary strong { color: var(--ink); }
+.tap-histogram-graph { display: grid; grid-template-columns: 2rem minmax(0, 1fr); grid-template-rows: clamp(9.75rem, 26vw, 15rem) 1.45rem; }
+.tap-y-axis, .tap-x-axis, .tap-plot { position: relative; }
+.tap-y-axis span { position: absolute; right: .4rem; transform: translateY(50%); }
+.tap-y-axis, .tap-x-axis { font-size: .73rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tap-x-axis { grid-column: 2; margin-top: .3rem; }
+.tap-x-tick { position: absolute; transform: translateX(-50%); }
+.tap-tick-start { transform: none; }
+.tap-tick-end { transform: translateX(-100%); }
+.tap-plot { border-bottom: 1px solid #a5b1c2; border-left: 1px solid #a5b1c2; }
+.tap-grid-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); pointer-events: none; }
+.tap-bins { position: absolute; inset: 0; display: flex; }
+.tap-bin { flex: 1; display: flex; justify-content: center; align-items: flex-end; min-width: 0; }
+.tap-bin:hover { background: #eff3f8; }
+.tap-published-bar { display: inline-block; border-radius: 2px 2px 0 0; background: #8cb2c8; }
+.tap-bin .tap-published-bar { width: 82%; }
+.tap-plot-marker { position: absolute; top: 0; bottom: 0; width: 0; transform: translateX(-50%); pointer-events: none; }
+.tap-amber-marker { border-color: #a86605; border-style: dashed; }
+.tap-red-marker { border-color: #b33c52; border-style: dashed; }
+.tap-sample-marker { border-color: #182435; border-style: solid; }
+.tap-plot-marker { border-width: 0 0 0 2px; }
+.tap-histogram-legend { display: flex; flex-wrap: wrap; gap: .45rem 1rem; color: var(--muted); font-size: .82rem; margin-top: .5rem; }
+.tap-histogram-legend span { display: inline-flex; gap: .35rem; align-items: center; }
+.tap-histogram-legend i { width: .72rem; height: .58rem; flex: none; }
+.tap-histogram-legend .tap-legend-line { height: 0; width: .8rem; border-width: 2px 0 0; }
+.tap-histogram-legend .tap-legend-line + .tap-legend-line { margin-left: -.2rem; }
+.tap-chart-sources { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .85rem 0 0; font-size: .82rem; }
+.tap-chart-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.tap-chart-note, .tap-chart-status { color: var(--muted); font-size: .87rem; }
+.tap-chart-status { margin: 0; padding: .6rem 1rem 1rem; }
+.tap-chart-status p { margin: 0 0 .5rem; }
+
+@media (max-width: 520px) {
+  .tap-charts-body { padding-inline: .7rem; }
+  .tap-histogram-graph { grid-template-columns: 1.75rem minmax(0, 1fr); }
+}

@@ -1,0 +1,41 @@
+.measurement-panel {
+  position: absolute;
+  z-index: 1;
+  top: .65rem;
+  left: .65rem;
+  width: max-content;
+  max-width: calc(100% - 1.3rem);
+  display: grid;
+  gap: .5rem;
+  padding: .65rem .75rem;
+  border: 1px solid #536680;
+  border-radius: 8px;
+  background: #182435f2;
+  color: #eef3fa;
+  font-size: .875rem;
+  line-height: 1.35;
+  color-scheme: dark;
+}
+
+.measurement-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.measurement-options select, .measurement-options button {
+  max-width: 100%;
+  min-height: 2rem;
+  border: 1px solid #647890;
+  border-radius: 5px;
+  background: #25364d;
+  color: inherit;
+  font-size: inherit;
+}
+
+.measurement-options button { padding: .2rem .5rem; }
+.measurement-options button:disabled { opacity: .58; }
+.measurement-panel p { margin: 0; }
+.measurement-points { display: block; margin-top: .1rem; color: #d6e1ec; }
+.measurement-panel output { color: #ffe283; font-size: 1.08rem; font-weight: 700; }

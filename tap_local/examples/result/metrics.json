@@ -1,0 +1,75 @@
+{
+  "metrics": {
+    "Ltot": 52,
+    "PSH": 155.07527116323,
+    "PPC": 0.004671753303675153,
+    "PNC": 0.18356981420551471,
+    "SFvCSP": 0.0
+  },
+  "cdr_lengths": {
+    "H1": 8,
+    "H2": 8,
+    "H3": 13,
+    "L1": 11,
+    "L2": 3,
+    "L3": 9
+  },
+  "surface_charge": {
+    "H": 0.0,
+    "L": 1.1
+  },
+  "residues": 230,
+  "surface_residues": 152,
+  "vicinity_residues": 63,
+  "reference_contact_A2": {
+    "A": 23.276228759104967,
+    "R": 62.449351938856424,
+    "N": 31.201086925415616,
+    "D": 29.85194499120029,
+    "C": 32.102877558963584,
+    "Q": 42.00444344810387,
+    "E": 38.85569882093548,
+    "G": 10.96415672377855,
+    "H": 44.326283975411606,
+    "I": 47.66477447800331,
+    "L": 44.02434748780622,
+    "K": 51.1760228453102,
+    "M": 51.71532212306002,
+    "F": 50.799954387174765,
+    "P": 38.93670816333847,
+    "S": 23.7020777002759,
+    "T": 33.50644736729736,
+    "W": 60.87728964457901,
+    "Y": 52.2172739100928,
+    "V": 38.16086113287835
+  },
+  "profile": "tap-web-heavy-v1",
+  "vicinity_A": 4.0,
+  "reference_compatibility": "unvalidated",
+  "structure": {
+    "builder": "imported coordinates"
+  },
+  "sha256_pdb": "f072ff342cf2b18a397ef68d364e10c9a6cfb1a8953f633c7d10f5142c4fd173",
+  "versions": {
+    "ImmuneBuilder": "1.2",
+    "anarci": "2026.2.13.2",
+    "torch": "2.7.1+cpu",
+    "openmm": "8.6.1",
+    "pdbfixer": "1.12.0",
+    "freesasa": "2.2.1",
+    "biopython": "1.88",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "local_comparison": {
+    "reference_id": "tap-web-heavy-v1-CST-2024-Run1",
+    "n": 664,
+    "flags": {
+      "Ltot": "green",
+      "PSH": "green",
+      "PPC": "green",
+      "PNC": "green",
+      "SFvCSP": "green"
+    }
+  }
+}

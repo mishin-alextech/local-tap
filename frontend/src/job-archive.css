@@ -1,0 +1,68 @@
+.job-archive-toolbar, .job-archive-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem .8rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: .8rem 1rem;
+}
+
+.job-archive-activity, .job-archive-pagination > span {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.job-archive-list { list-style: none; margin: 0; padding: 0; }
+.job-archive-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem 1rem;
+  padding: .8rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.job-archive-name { display: block; overflow-wrap: anywhere; }
+.job-archive-meta, .job-archive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .65rem; }
+.job-archive-meta { margin-top: .25rem; color: var(--muted); font-size: .875rem; }
+.job-archive-meta > span { overflow-wrap: anywhere; }
+.job-archive-meta > * + * { padding-inline-start: .65rem; border-inline-start: 1px solid var(--line); }
+.job-archive-actions { justify-content: flex-end; }
+.job-archive-tag { padding: .25rem .58rem; border-radius: 6px; background: #eef1f6; color: #455874; font-size: .875rem; font-weight: 600; }
+.job-archive-tag-running { background: var(--accent-soft); color: var(--accent); }
+.job-archive-tag-succeeded { background: #e6f5ed; color: #22634d; }
+.job-archive-tag-failed, .job-archive-tag-interrupted { background: #fdecec; color: #8b2f4b; }
+
+.job-archive-empty, .job-archive-error, .job-archive-notice { margin: 0; padding: .9rem 1rem; border-top: 1px solid var(--line); }
+.job-archive-empty, .job-archive-notice { color: var(--muted); }
+.job-archive-notice { overflow-wrap: anywhere; }
+.job-archive-error, .job-archive-row-error { color: #8b2f4b; overflow-wrap: anywhere; }
+.job-archive-row-error { margin: .35rem 0 0; font-size: .875rem; }
+.job-archive-pagination { border-top: 1px solid var(--line); }
+.job-archive-pagination button:disabled, .job-archive .quiet-button:disabled { opacity: .55; cursor: default; }
+
+.quiet-button.job-archive-danger { color: #9b3047; border-color: #ebd5dd; }
+.quiet-button.job-archive-danger:hover:not(:disabled) { color: #80233a; border-color: #c88ca0; background: #fff3f6; }
+.quiet-button.job-archive-confirm { color: #fff; border-color: #9b3047; background: #9b3047; }
+.quiet-button.job-archive-confirm:hover:not(:disabled) { color: #fff; border-color: #80233a; background: #80233a; }
+
+.job-archive-dialog {
+  box-sizing: border-box;
+  width: min(29rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 18px 44px #14203335;
+  overflow-wrap: anywhere;
+}
+.job-archive-dialog::backdrop { background: #14203385; }
+.job-archive-dialog h2 { margin: 0; font-size: 1.15rem; }
+.job-archive-dialog p { margin: .55rem 0 0; line-height: 1.45; }
+.job-archive-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; margin-top: 1rem; }
+
+@media (max-width: 600px) {
+  .job-archive-row { grid-template-columns: minmax(0, 1fr); }
+  .job-archive-actions { justify-content: flex-start; }
+}

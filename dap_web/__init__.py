@@ -1,0 +1,1 @@
+"""Local DAP web application."""

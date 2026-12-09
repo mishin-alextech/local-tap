@@ -1,0 +1,31 @@
+name: local-tap
+
+services:
+  app:
+    image: dap-local:0.1
+    build: .
+    network_mode: none
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - >-
+        rm -f /run/dap/api.sock &&
+        exec uvicorn dap_web.app:app --uds /run/dap/api.sock --workers 1
+        --root-path /tap --proxy-headers --forwarded-allow-ips='*'
+    volumes:
+      - data:/data
+      - type: bind
+        source: ${DAP_SOCKET_DIR:-/var/lib/local-tap/run}
+        target: /run/dap
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DAP_WEIGHTS_DIR:-./weights}
+        target: /weights
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  data:
