@@ -54,6 +54,31 @@ function sequenceCard(page, key) {
   return page.locator(`.sequence-card[data-residue-key="${key}"]`);
 }
 
+async function connectMolstarForTest(page) {
+  await page.locator('.mol-viewer canvas').first().evaluate(canvas => {
+    // Read the camera from Mol*'s React provider without exposing it in the application.
+    for (let node = canvas; node; node = node.parentElement) {
+      const fiberKey = Object.keys(node).find(key => key.startsWith('__reactFiber$'));
+      for (let fiber = node[fiberKey]; fiber; fiber = fiber.return) {
+        const candidates = [fiber.stateNode?.plugin, fiber.stateNode?.context,
+          fiber.memoizedProps?.plugin, fiber.memoizedProps?.value];
+        const plugin = candidates.find(candidate => candidate?.canvas3d?.camera && candidate.managers);
+        if (plugin) {
+          window.testMolstar = plugin;
+          return;
+        }
+      }
+    }
+    throw new Error('Mol* viewer context was not found');
+  });
+}
+
+async function cameraSnapshot(page) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.waitForFunction(() => !window.testMolstar.canvas3d.camera.transition.inTransition);
+  return page.evaluate(() => window.testMolstar.canvas3d.camera.getSnapshot());
+}
+
 async function verifyWrappedChains(page) {
   assert.equal(await page.locator('#residues, #sequence table, a[href="#residues"]').count(), 0);
   const layout = await page.locator('#sequence .sequence-strip').evaluateAll(strips => strips.map(strip => ({
@@ -69,6 +94,10 @@ async function verifyWrappedChains(page) {
 
 async function verifyTapCharts(page) {
   const charts = page.locator('#tap-charts');
+  assert.deepEqual(await page.locator('.workspace > #sequence, .workspace > #tap-charts').evaluateAll(nodes => nodes.map(node => node.id)),
+    ['sequence', 'tap-charts']);
+  assert.deepEqual(await page.locator('.site-nav a[href="#sequence"], .site-nav a[href="#tap-charts"]').evaluateAll(nodes => nodes.map(node => node.hash)),
+    ['#sequence', '#tap-charts']);
   const referenceResponse = await page.request.get(new URL('api/tap/reference/tap-web-heavy-v1', appUrl).href);
   assert(referenceResponse.ok(), 'The packaged Oxford TAP2 reference did not load');
   const reference = await referenceResponse.json();
@@ -86,8 +115,14 @@ async function verifyTapCharts(page) {
   assert.equal(await charts.locator('#tap-agreement').count(), 0);
   const legend = await charts.locator('.tap-histogram-legend > span').allTextContents();
   assert.deepEqual(legend.map(label => label.trim()), [
-    'Опубликовано Oxford TAP2', 'Пороги флагов DAP', 'Текущий результат',
+    'Опубликовано Oxford TAP2', 'Пороги флагов TAP', 'Текущий результат',
   ]);
+  const thresholdStyles = await charts.locator('.tap-plot .tap-red-marker, .tap-plot .tap-amber-marker').evaluateAll(nodes => nodes
+    .map(node => [getComputedStyle(node).borderLeftStyle, getComputedStyle(node).borderLeftWidth]));
+  assert(thresholdStyles.length && thresholdStyles.every(([style, width]) => style === 'dashed' && width === '3px'));
+  const sampleColor = 'rgb(0, 132, 61)';
+  assert.equal(await charts.locator('.tap-plot .tap-sample-marker').evaluate(node => getComputedStyle(node).borderLeftColor), sampleColor);
+  assert.equal(await charts.locator('.tap-histogram-legend .tap-sample-marker').evaluate(node => getComputedStyle(node).borderTopColor), sampleColor);
   for (const key of ['Ltot', 'PSH', 'PPC', 'PNC', 'SFvCSP']) {
     await charts.getByRole('button', { name: key, exact: true }).click();
     const { low, high } = reference.metrics[key].flag_sides;
@@ -106,7 +141,7 @@ async function verifyTapCharts(page) {
     assert.equal(publishedTotal, reference.n, key);
   }
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'TAP charts exceed viewport');
-  console.log('Published Oxford TAP2 distributions, DAP flag cutoffs and sample values verified on 664 Run1 models.');
+  console.log('Published Oxford TAP2 distributions, TAP flag cutoffs and sample values verified on 664 Run1 models.');
 }
 
 async function verifyModelQuality(page, pdb) {
@@ -299,17 +334,34 @@ async function clickCanvasResidue(page) {
   const box = await canvas.boundingBox();
   assert(box && box.width >= 200 && box.height >= 200, 'Mol* canvas is not visible at the expected size');
   const offsets = [[0, 0], [-0.05, 0], [0.05, 0], [0, -0.05], [0, 0.05], [-0.1, -0.1], [0.1, -0.1], [-0.1, 0.1], [0.1, 0.1]];
-  const locator = page.locator('.residue-identifier');
+  const previous = await page.locator('.viewer-wrap').getAttribute('data-selected-key');
+  const selected = page.locator(`.viewer-wrap[data-selected-key]:not([data-selected-key=""]):not([data-selected-key="${previous}"])`);
   for (const [offsetX, offsetY] of offsets) {
     await page.mouse.click(box.x + box.width * (0.5 + offsetX), box.y + box.height * (0.5 + offsetY));
-    if (await locator.waitFor({ timeout: 350 }).then(() => true).catch(() => false)) {
-      const [key] = (await locator.innerText()).split(' · ');
-      await page.locator(`.viewer-wrap[data-selected-key="${key}"]`).waitFor();
+    if (await selected.waitFor({ timeout: 350 }).then(() => true).catch(() => false)) {
+      const key = await selected.getAttribute('data-selected-key');
       assert.equal(await sequenceCard(page, key).getAttribute('aria-pressed'), 'true');
       return key;
     }
   }
   assert.fail('No visible residue could be selected in the Mol* canvas');
+}
+
+async function verifySelectionPreservesCamera(page) {
+  await connectMolstarForTest(page);
+  const canvas = page.locator('.mol-viewer canvas').first();
+  await canvas.hover({ position: { x: 80, y: 60 } });
+  const initial = await cameraSnapshot(page);
+  await page.mouse.wheel(0, 120);
+  await page.waitForFunction(position => window.testMolstar.canvas3d.camera.state.position
+    .some((value, index) => value !== position[index]), initial.position);
+  const zoomed = await cameraSnapshot(page);
+  await chooseResidue(page, 'H:112');
+  assert.deepEqual(await cameraSnapshot(page), zoomed, 'Selecting a residue in the sequence moved or clipped the camera');
+  const clicked = await clickCanvasResidue(page);
+  assert.deepEqual(await cameraSnapshot(page), zoomed, 'Picking a residue on the canvas moved or clipped the camera');
+  console.log('Wheel zoom and camera preservation during sequence/canvas selection passed.');
+  return clicked;
 }
 
 async function clickFocusedInsertion(page) {
@@ -318,7 +370,15 @@ async function clickFocusedInsertion(page) {
   await page.locator('#sequence input[type="checkbox"]').check();
   const canvas = page.locator('.mol-viewer canvas').first();
   await canvas.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(450);
+  await connectMolstarForTest(page);
+  await page.evaluate(() => {
+    const { managers } = window.testMolstar;
+    const selected = [...managers.structure.selection.entries.values()]
+      .map(entry => entry.selection).find(loci => loci.elements.length);
+    if (!selected) throw new Error('The inserted residue was not selected in Mol*');
+    managers.camera.focusLoci(selected, { minRadius: 10, extraRadius: 4, durationMs: 0 });
+  });
+  const focused = await cameraSnapshot(page);
   const box = await canvas.boundingBox();
   assert(box, 'Mol* canvas is not visible');
   const point = [box.x + box.width / 2, box.y + box.height / 2];
@@ -328,6 +388,7 @@ async function clickFocusedInsertion(page) {
   await page.locator('.sequence-card[data-residue-key="H:112A"][aria-pressed="true"]').waitFor({ state: 'attached' });
   await page.locator('.viewer-wrap[data-selected-key="H:112A"]').waitFor();
   assert.match(await page.locator('.residue-identifier').innerText(), /^H:112A ·/);
+  assert.deepEqual(await cameraSnapshot(page), focused, 'Picking the inserted residue moved or clipped the camera');
 }
 
 async function run() {
@@ -379,6 +440,10 @@ async function run() {
     assert.equal(await page.getByText('Локальный референс', { exact: false }).count(), 0);
     assert.equal(await page.getByText('tap-web-heavy-v1', { exact: false }).count(), 0);
     await verifyWrappedChains(page);
+    for (const [key, region] of [['H:26', 'FR1'], ['H:39', 'FR2'], ['H:104', 'FR3'], ['H:118', 'FR4']]) {
+      await chooseResidue(page, key);
+      assert.equal(await page.locator('.residue-identifier').innerText(), `${key} · ${region}`);
+    }
     await page.getByRole('button', { name: 'Новый расчёт' }).click();
     assert.equal(await page.locator('form [name="profile"]').count(), 0);
     await page.getByRole('button', { name: 'Свернуть форму' }).click();
@@ -403,7 +468,7 @@ async function run() {
     await chooseResidue(page, 'H:112');
     await page.getByRole('button', { name: 'Сбросить вид', exact: true }).click();
     await page.locator('.viewer-wrap[data-selected-key=""]').waitFor();
-    const clicked = await clickCanvasResidue(page);
+    const clicked = await verifySelectionPreservesCamera(page);
     if (screenshot) {
       fs.mkdirSync(path.dirname(screenshot), { recursive: true });
       await page.evaluate(() => window.scrollTo(0, 0));

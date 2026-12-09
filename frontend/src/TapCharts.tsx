@@ -59,7 +59,7 @@ function TapHistogram({ metric, reference, sample }: {
     </div>
     <div className="tap-histogram-graph">
       <div className="tap-y-axis" aria-hidden="true">{[0, 1, 2, 3].map(tick => <span key={tick} style={{ bottom: `${tick / 3 * 100}%` }}>{tick * yStep}</span>)}</div>
-      <div className="tap-plot" role="img" aria-label={`Опубликованное распределение ${metric} Oxford TAP2 и пороги флагов DAP`}>
+      <div className="tap-plot" role="img" aria-label={`Опубликованное распределение ${metric} Oxford TAP2 и пороги флагов TAP`}>
         {[1, 2, 3].map(tick => <span className="tap-grid-line" key={tick} aria-hidden="true" style={{ bottom: `${tick / 3 * 100}%` }} />)}
         <div className="tap-bins" aria-hidden="true">
           {bins.map((count, index) => {
@@ -84,7 +84,7 @@ function TapHistogram({ metric, reference, sample }: {
     </div>
     <div className="tap-histogram-legend">
       <span><i className="tap-published-bar" /> Опубликовано Oxford TAP2</span>
-      <span><i className="tap-legend-line tap-amber-marker" /> <i className="tap-legend-line tap-red-marker" /> Пороги флагов DAP</span>
+      <span><i className="tap-legend-line tap-amber-marker" /> <i className="tap-legend-line tap-red-marker" /> Пороги флагов TAP</span>
       {sample !== undefined && <span><i className="tap-legend-line tap-sample-marker" /> Текущий результат</span>}
     </div>
   </div>

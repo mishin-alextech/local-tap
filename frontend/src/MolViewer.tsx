@@ -167,7 +167,7 @@ function lociForKeys(structure: Structure, keys: ReadonlySet<string>) {
   return StructureElement.Loci(structure, groups);
 }
 
-function markSelection(scene: Scene, keys: string[], visible: string[], focus: boolean) {
+function markSelection(scene: Scene, keys: string[], visible: string[]) {
   scene.plugin.managers.interactivity.lociSelects.deselectAll();
   const shownKeys = keys.filter(key => visible.includes(key.split(':')[0]));
   if (!shownKeys.length) return '';
@@ -177,9 +177,6 @@ function markSelection(scene: Scene, keys: string[], visible: string[], focus: b
   const latestKey = shownKeys[shownKeys.length - 1];
   const latest = lociForKeys(scene.structure, new Set([latestKey]));
   if (StructureElement.Loci.isEmpty(latest)) return '';
-  if (focus) {
-    scene.plugin.managers.camera.focusLoci(latest, { minRadius: 10, extraRadius: 4, durationMs: 240 });
-  }
   return latestKey;
 }
 
@@ -219,7 +216,7 @@ export default function MolViewer({ pdbUrl, residues, mode, selectedKeys, onSele
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [renderedMode, setRenderedMode] = useState<ViewerMode>('chains');
-  const [focusedKey, setFocusedKey] = useState('');
+  const [markedKey, setMarkedKey] = useState('');
   const [renderedMeasure, setRenderedMeasure] = useState(false);
   const [measurement, setMeasurement] = useState(emptyMeasurement);
   const [lineState, setLineState] = useState('');
@@ -275,7 +272,7 @@ export default function MolViewer({ pdbUrl, residues, mode, selectedKeys, onSele
     setLoading(true);
     setError('');
     setRenderedMode('chains');
-    setFocusedKey('');
+    setMarkedKey('');
     setRenderedMeasure(false);
     setMeasurement(emptyMeasurement());
 
@@ -341,6 +338,7 @@ export default function MolViewer({ pdbUrl, residues, mode, selectedKeys, onSele
         }
         if (!plugin.canvas3d) throw new Error('WebGL недоступен. Остатки можно изучить в последовательности.');
         plugin.canvas3d.setProps({
+          cameraFog: { name: 'off', params: {} },
           renderer: { backgroundColor: Color(0x182435), selectStrength: 0 },
           marking: { enabled: true, selectEdgeColor: Color(0xffe283), edgeScale: 2 },
         });
@@ -433,7 +431,7 @@ export default function MolViewer({ pdbUrl, residues, mode, selectedKeys, onSele
       if (scene.chains.some(chain => plugin.state.data.cells.get(chain.representationRef)?.status !== 'ok')) {
         throw new Error('Раскраска Mol* недоступна.');
       }
-      if (!measure) markSelection(scene, latest.current.selectedKeys, latest.current.visibleChains, false);
+      if (!measure) markSelection(scene, latest.current.selectedKeys, latest.current.visibleChains);
       plugin.canvas3d?.requestDraw();
       setRenderedMode(mode);
       setRenderedMeasure(measure);
@@ -449,8 +447,11 @@ export default function MolViewer({ pdbUrl, residues, mode, selectedKeys, onSele
     for (const { chain, componentRef } of scene.chains) {
       setSubtreeVisibility(scene.plugin.state.data, componentRef, !measure && !visibleChains.includes(chain));
     }
-    if (measure) setFocusedKey('');
-    else setFocusedKey(markSelection(scene, selectedKeys, visibleChains, true));
+  }, [scene, visibleChains, measure]);
+
+  useEffect(() => {
+    if (!scene) return;
+    setMarkedKey(measure ? '' : markSelection(scene, selectedKeys, visibleChains));
   }, [scene, selectedKeys, visibleChains, measure]);
 
   useEffect(() => {
@@ -506,7 +507,7 @@ export default function MolViewer({ pdbUrl, residues, mode, selectedKeys, onSele
     }
   }, [scene, resetVersion]);
 
-  return <div className="viewer-wrap" data-state={error ? 'error' : loading ? 'loading' : 'ready'} data-mode={renderedMode} data-selected-key={focusedKey}
+  return <div className="viewer-wrap" data-state={error ? 'error' : loading ? 'loading' : 'ready'} data-mode={renderedMode} data-selected-key={markedKey}
     data-measure={measuring} data-measure-picks={pickCount} data-measure-line={measuring ? lineState : ''}
     style={{ height: '100%', position: 'relative', overflow: 'hidden' }}>
     <div className="mol-viewer" ref={container} style={{ position: 'relative', width: '100%', height: '100%' }} />

@@ -112,13 +112,22 @@ class ViewerBoundary extends Component<{ children: ReactNode }, { failed: boolea
   }
 }
 
+const frameworkRegions = [
+  [1, 26, 'FR1'], [39, 55, 'FR2'], [66, 104, 'FR3'], [118, 128, 'FR4'],
+] as const
+
+function residueRegion(residue: Residue) {
+  if (residue.cdr) return `CDR ${residue.chain}${residue.cdr}`
+  return frameworkRegions.find(([start, end]) => residue.number >= start && residue.number <= end)?.[2] ?? 'FR'
+}
+
 function ResidueDetails({ residue, report }: { residue?: Residue; report: MetricsReport }) {
   return <aside className="panel residue-detail" aria-labelledby="residue-detail-title">
     <div className="panel-heading"><h2 id="residue-detail-title">Остаток</h2><span className="metadata-label">IMGT</span></div>
     {residue ? <>
       <div className="amino-heading">
         <span className={`amino-badge chain-${residue.chain.toLowerCase()}`}>{residue.aa}</span>
-        <div><strong>{aminoAcids[residue.aa] ?? residue.aa}</strong><span className="residue-identifier">{residue.key} · {residue.cdr ? `CDR ${residue.chain}${residue.cdr}` : 'Каркас'}</span></div>
+        <div><strong>{aminoAcids[residue.aa] ?? residue.aa}</strong><span className="residue-identifier">{residue.key} · {residueRegion(residue)}</span></div>
       </div>
       <div className="residue-tags">
         {residue.surface && <span>Поверхность</span>}
@@ -317,8 +326,6 @@ export function Results({ result }: { result: Result }) {
       <ResidueDetails residue={selectedResidue} report={report} />
     </section>
 
-    <TapCharts report={report} />
-
     <section className="panel sequence-panel" id="sequence">
       <div className="panel-heading"><div><h2>Последовательности</h2><p>Номер IMGT и относительная контактная площадь боковой цепи</p></div>
         <div className="sequence-tools">
@@ -337,5 +344,7 @@ export function Results({ result }: { result: Result }) {
       {chainIds.map(chain => <SequenceStrip key={chain} chain={chain} residues={chainResidues[chain]} selectedKeys={sequenceSelection}
         matches={matches} measuring={measure} disabled={measure && !measurement} onSelect={selectSequenceResidue} />)}
     </section>
+
+    <TapCharts report={report} />
   </>
 }

@@ -199,7 +199,7 @@ export default function App() {
           href={routeUrl({ view: 'result', jobId }).href} onClick={event => switchView(event, 'result')}>Результат анализа</a>
         <a className={view === 'archive' ? 'sidebar-active' : undefined} aria-current={view === 'archive' ? 'page' : undefined}
           href={routeUrl({ view: 'archive', jobId }).href} onClick={event => switchView(event, 'archive')}>Архив задач</a>
-        {view === 'result' && source && <><a href="#structure">3D-структура</a><a href="#tap-charts">Диаграммы TAP</a><a href="#sequence">Последовательности</a></>}
+        {view === 'result' && source && <><a href="#structure">3D-структура</a><a href="#sequence">Последовательности</a><a href="#tap-charts">Диаграммы TAP</a></>}
       </nav>
       <div className="sidebar-footer">
         <button className="example-button" type="button" onClick={showDemo}>Контрольный пример</button>
