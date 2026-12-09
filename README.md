@@ -41,6 +41,39 @@ python tap_local/weights.py weights
 
 Сборка образов и подготовка весов требуют доступа к репозиториям. При работе контейнер приложения использует `network_mode: none`. Nginx доступен на loopback и проксирует запросы через Unix-сокет. Mol*, стили, отчёты и координаты загружаются с того же адреса. SQLite и файлы заданий хранятся в постоянном томе `dap_data`.
 
+## Развёртывание в общей Docker-сети Nginx
+
+Для общего Nginx, который обращается к приложениям по именам Docker, используйте `compose.nginx.yaml`. Приложение доступно в указанной Docker-сети как `local-tap:8000`. Порт на хост не публикуется. Файлы заданий и SQLite хранятся в томе `local-tap_data`.
+
+Веса ABodyBuilder2 загружаются из записи Zenodo 7258553. Скрипт работает с Python 3.8 и новее. На сервер без доступа к Zenodo перенесите готовый `weights/` из другой копии проекта. Все четыре файла `antibody_model_1`–`antibody_model_4` должны лежать непосредственно в этом каталоге. [Веса ABodyBuilder2](https://zenodo.org/records/7258553)
+
+```bash
+python3 tap_local/weights.py weights
+chmod 755 weights
+chmod 644 weights/antibody_model_{1,2,3,4}
+```
+
+Узнайте имя сети контейнера общего Nginx. В примере контейнер называется `nginx`.
+
+```bash
+docker inspect nginx --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}'
+```
+
+Укажите сеть, в которой Nginx обращается к другим приложениям. Добавьте значение `DAP_PROXY_NETWORK` в локальный `.env` в корне проекта или экспортируйте его в оболочке.
+
+```bash
+export DAP_PROXY_NETWORK=имя_вашей_сети
+docker compose -f compose.nginx.yaml up -d --build
+```
+
+Добавьте содержимое `nginx/local-tap.vhost.conf` в общий `nginx.conf` внутри блока `http`, рядом с другими блоками `server`. При необходимости замените `server_name`. Для обработки HTTPS на Nginx укажите в `DAP_PROXY_TRUSTED_IPS` IP-адрес общего Nginx в этой Docker-сети, чтобы приложение учитывало переданную схему HTTPS при проверке запросов.
+
+```bash
+docker exec nginx nginx -t && docker exec nginx nginx -s reload
+```
+
+Приложение доступно по `http://local-tap.bioinfo2.immunochemistry.local/` при наличии записи для этого имени во внутреннем DNS. Примените действующую политику доступа общего Nginx, поскольку архив задач общий. После пересоздания контейнера приложения перечитайте конфигурацию Nginx, чтобы он разрешил имя `local-tap` заново.
+
 ## Развёртывание за общим Nginx
 
 На Linux-сервере используйте `compose.server.yaml`. Он запускает только приложение без опубликованных портов. Общий Nginx обслуживает `/tap/` через Unix-сокет. База SQLite и результаты хранятся в томе `local-tap_data`.

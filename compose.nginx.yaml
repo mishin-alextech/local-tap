@@ -1,0 +1,30 @@
+name: local-tap
+
+services:
+  app:
+    image: dap-local:0.1
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "dap_web.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    environment:
+      FORWARDED_ALLOW_IPS: ${DAP_PROXY_TRUSTED_IPS:-127.0.0.1}
+    networks:
+      proxy:
+        aliases:
+          - local-tap
+    volumes:
+      - data:/data
+      - type: bind
+        source: ${DAP_WEIGHTS_DIR:-./weights}
+        target: /weights
+        read_only: true
+        bind:
+          create_host_path: false
+
+networks:
+  proxy:
+    external: true
+    name: ${DAP_PROXY_NETWORK:?Set DAP_PROXY_NETWORK to the existing Docker network of the shared Nginx}
+
+volumes:
+  data:

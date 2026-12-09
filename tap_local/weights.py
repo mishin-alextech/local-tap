@@ -30,8 +30,11 @@ MAX_ATTEMPTS = 5
 
 
 def digest(path):
+    checksum = hashlib.md5()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "md5").hexdigest()
+        for chunk in iter(lambda: stream.read(READ_SIZE), b""):
+            checksum.update(chunk)
+    return checksum.hexdigest()
 
 
 def checked_weights(folder):
